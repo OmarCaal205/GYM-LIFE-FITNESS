@@ -1,0 +1,223 @@
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: calc(120px + env(safe-area-inset-top)) 0 clamp(4rem, 10vh, 7rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  animation: heroZoom 18s ease-out both;
+}
+.hero__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 9, 8, 0.55) 0%, rgba(7, 9, 8, 0.25) 35%, rgba(7, 9, 8, 0.85) 75%, var(--c-bg) 100%),
+    linear-gradient(90deg, rgba(7, 9, 8, 0.85) 0%, rgba(7, 9, 8, 0.2) 70%);
+}
+.hero__grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes heroZoom {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+
+.hero__content { position: relative; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.7s 0.1s both;
+}
+.status-pill__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5d5d;
+  box-shadow: 0 0 0 0 rgba(255, 93, 93, 0.6);
+}
+.status-pill.is-open .status-pill__dot {
+  background: var(--c-accent);
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-accent) 70%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+
+.hero__eyebrow { animation: fadeUp 0.7s 0.2s both; }
+
+.hero__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.9;
+  font-size: clamp(4.2rem, 15vw, 11.5rem);
+  letter-spacing: -0.01em;
+  margin: 0.6rem 0 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.22em;
+  row-gap: 0.08em;
+}
+.hero__line {
+  display: inline-block;
+  animation: lineIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.25s + var(--i) * 0.12s);
+}
+.hero__line--1 {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--c-text);
+}
+.hero__line--2 {
+  color: var(--c-accent);
+  flex-basis: 100%;
+  text-shadow: 0 0 60px color-mix(in srgb, var(--c-accent) 35%, transparent);
+}
+@keyframes lineIn {
+  from { opacity: 0; transform: translateY(40%) skewY(6deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero__subtitle {
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  color: color-mix(in srgb, var(--c-text) 82%, transparent);
+  margin-bottom: 2rem;
+  animation: fadeUp 0.7s 0.6s both;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  animation: fadeUp 0.7s 0.75s both;
+}
+
+/* Sello de precio giratorio */
+.hero__badge {
+  position: absolute;
+  right: clamp(1.25rem, 6vw, 6rem);
+  top: 50%;
+  width: clamp(150px, 15vw, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: var(--c-accent);
+  color: #0a0a0a;
+  transform: translateY(-50%) rotate(-8deg);
+  box-shadow: 0 20px 60px color-mix(in srgb, var(--c-accent) 35%, transparent);
+  animation: badgeIn 0.9s 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  transition: transform 0.3s ease;
+}
+.hero__badge:hover { transform: translateY(-50%) rotate(0deg) scale(1.05); }
+.hero__badge::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2px dashed rgba(10, 10, 10, 0.35);
+  animation: spin 18s linear infinite;
+}
+.hero__badge-top,
+.hero__badge-bottom {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.hero__badge-price {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 4vw, 3.4rem);
+  line-height: 1;
+}
+@keyframes badgeIn {
+  from { opacity: 0; transform: translateY(-50%) scale(0.4) rotate(-40deg); }
+  to { opacity: 1; transform: translateY(-50%) rotate(-8deg); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  width: 26px;
+  height: 42px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  transform: translateX(-50%);
+}
+.hero__scroll span {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 4px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--c-accent);
+  transform: translateX(-50%);
+  animation: scrollDot 1.6s infinite;
+}
+@keyframes scrollDot {
+  0% { opacity: 0; transform: translate(-50%, 0); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 14px); }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 960px) {
+  .hero__badge {
+    top: auto;
+    bottom: auto;
+    top: calc(110px + env(safe-area-inset-top));
+    transform: rotate(-8deg);
+    width: 130px;
+    animation-name: badgeInM;
+  }
+  .hero__badge:hover { transform: rotate(0) scale(1.05); }
+  .hero__badge-price { font-size: 2.3rem; }
+  .hero__badge-top, .hero__badge-bottom { font-size: 0.6rem; }
+  @keyframes badgeInM {
+    from { opacity: 0; transform: scale(0.4) rotate(-40deg); }
+    to { opacity: 1; transform: rotate(-8deg); }
+  }
+}
+/* ---------- Móvil ---------- */
+@media (max-width: 600px) {
+  .hero { padding-top: calc(210px + env(safe-area-inset-top)); }
+  .hero__badge { width: 112px; top: calc(92px + env(safe-area-inset-top)); right: 1rem; }
+  .hero__badge-price { font-size: 2rem; }
+  .hero__badge-top, .hero__badge-bottom { font-size: 0.52rem; }
+  .hero__line--1 { -webkit-text-stroke-width: 1.5px; }
+  .hero__actions .btn { flex: 1 1 100%; justify-content: center; }
+  .hero__scroll { display: none; }
+}

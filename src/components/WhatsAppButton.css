@@ -1,0 +1,44 @@
+.wa-fab {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 60px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff;
+  font-size: 1.7rem;
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35);
+  transform: translateY(120px);
+  transition: transform 0.4s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.wa-fab.is-visible { transform: none; }
+.wa-fab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid #25d366;
+  animation: waRing 2.2s infinite;
+}
+.wa-fab__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.35s ease;
+}
+.wa-fab:hover .wa-fab__label { max-width: 200px; }
+@keyframes waRing {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@media (hover: none) {
+  .wa-fab { padding: 0; width: 58px; height: 58px; justify-content: center; }
+  .wa-fab__label { display: none; }
+}

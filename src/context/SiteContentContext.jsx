@@ -21,6 +21,19 @@ function deepMerge(base, override) {
   return out
 }
 
+const BASE = import.meta.env?.BASE_URL ?? '/'
+function withBase(value) {
+  if (typeof value === 'string') {
+    return /^\/[^/].*\.(webp|jpe?g|png|svg|gif|avif)$/i.test(value) ? BASE + value.slice(1) : value
+  }
+  if (Array.isArray(value)) return value.map(withBase)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withBase(v)]))
+  }
+  return value
+}
+
+
 function loadSaved() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -55,7 +68,7 @@ export function SiteContentProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      content,
+            content: withBase(content),
       // Listo para el panel admin (fase 2)
       updateContent: (next) => {
         setContent(next)

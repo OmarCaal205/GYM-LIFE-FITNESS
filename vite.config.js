@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  server: { host: true }, // permite abrir la web desde el celular en la misma red
-})
+  
+  base: command === 'build' ? '/GYM-LIFE-FITNESS/' : '/',
+  server: { host: true },
+}))

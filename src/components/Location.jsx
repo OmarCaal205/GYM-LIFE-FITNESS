@@ -1,6 +1,6 @@
 import { FaLocationDot, FaWhatsapp, FaWaze, FaMapLocationDot, FaClock } from 'react-icons/fa6'
 import { useSiteContent } from '../context/SiteContentContext'
-import { whatsappLink } from '../utils/whatsapp'
+import { wazeLink, whatsappLink } from '../utils/whatsapp'
 import { formatHour } from '../hooks/useOpenStatus'
 import './Location.css'
 
@@ -60,7 +60,7 @@ export default function Location() {
               <a className="btn btn--primary" href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noopener noreferrer">
                 <FaMapLocationDot /> Cómo llegar
               </a>
-              <a className="btn btn--outline" href={contact.mapsUrl || `https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn--outline" href={wazeLink(contact)} target="_blank" rel="noopener noreferrer">
                 <FaWaze /> Waze
               </a>
             </div>

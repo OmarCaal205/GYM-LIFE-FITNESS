@@ -49,11 +49,19 @@ life-fitness/
 Todo está en `src/data/siteContent.js`. Ningún componente tiene textos fijos.
 Para cambiar el color principal, por ejemplo, edita `theme.primary`.
 
-## Fase 2: panel administrativo
+## Panel administrativo
 
-`SiteContentContext` ya expone `updateContent()` y `resetContent()`.
-El panel solo tiene que editar el objeto de contenido y llamar `updateContent(nuevo)`;
-hoy se guarda en `localStorage` y luego se puede conectar a una base de datos (Firebase, Supabase, etc.).
+Con el sitio corriendo (`npm run dev`), abre [http://localhost:5173/admin](http://localhost:5173/admin).
+
+La primera vez creas una contraseña (queda en `data/admin-auth.json`, fuera de git).
+Desde el panel se edita todo el contenido: textos, colores, precios, horarios, redes y fotos.
+**Publicar** escribe `public/content.json`, que el sitio carga encima de `src/data/siteContent.js`.
+La vista previa muestra el borrador al instante. `⌘S` también publica.
+
+En **Asistencia** se crea una encuesta de una clase (Functional Training u otra), con fecha y hora.
+El panel da un enlace para mandar por WhatsApp. Quien lo abre deja su nombre, su número y si va.
+La lista y el conteo quedan en el panel y se guardan en `data/attendance.json` (fuera de git).
+Ese enlace funciona mientras el sitio corre con `npm run dev` o `npm run preview`, y en los celulares hay que abrirlo con la IP de la red, no con `localhost`.
 
 ## Pendientes por confirmar con el cliente
 

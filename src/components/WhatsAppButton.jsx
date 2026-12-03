@@ -4,17 +4,42 @@ import { useSiteContent } from '../context/SiteContentContext'
 import { whatsappLink } from '../utils/whatsapp'
 import './WhatsAppButton.css'
 
+const DESKTOP = '(min-width: 960px)'
+
 export default function WhatsAppButton() {
   const { content } = useSiteContent()
   const { contact } = content
-  const [show, setShow] = useState(false)
+  const [show, setShow] = useState(() => window.matchMedia(DESKTOP).matches)
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.6)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const desktop = window.matchMedia(DESKTOP)
+    const actions = document.querySelector('.hero__actions')
+    let heroVisible = true
+
+    const sync = () => setShow(desktop.matches || !heroVisible)
+
+    if (!actions) {
+      setShow(true)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        heroVisible = entry.isIntersecting
+        sync()
+      },
+      { threshold: 0.25 },
+    )
+    observer.observe(actions)
+    desktop.addEventListener('change', sync)
+
+    return () => {
+      observer.disconnect()
+      desktop.removeEventListener('change', sync)
+    }
   }, [])
+
+  if (!contact.whatsapp) return null
 
   return (
     <a
@@ -22,10 +47,9 @@ export default function WhatsAppButton() {
       href={whatsappLink(contact.whatsapp, contact.whatsappMessage)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Escríbenos por WhatsApp"
+      aria-label={`Escríbenos por WhatsApp al ${contact.whatsappDisplay || contact.whatsapp}`}
     >
-      <FaWhatsapp />
-      <span className="wa-fab__label">¿Dudas? Escríbenos</span>
+      <FaWhatsapp aria-hidden="true" />
     </a>
   )
 }

@@ -44,6 +44,7 @@ export default function Footer() {
         </div>
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} {brand.name} · {brand.tagline}</span>
+          <a className="footer__admin" href={`${import.meta.env.BASE_URL}admin`}>Panel</a>
         </div>
       </div>
     </footer>

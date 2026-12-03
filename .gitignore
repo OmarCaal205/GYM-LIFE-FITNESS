@@ -6,3 +6,5 @@ dist
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+data/admin-auth.json
+data/attendance.json

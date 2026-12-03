@@ -2,13 +2,12 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import defaultContent from '../data/siteContent'
 
 /**
- * Proveedor de contenido.
- * - Carga el contenido por defecto (src/data/siteContent.js).
- * - Si existe una versión guardada (por el futuro panel admin) en
- *   localStorage, la mezcla encima.
- * - Aplica los colores del tema como variables CSS en <html>.
+ * Contenido del sitio.
+ * - La base vive en src/data/siteContent.js.
+ * - Lo publicado por el panel está en public/content.json.
+ * - La vista previa del panel lee un borrador en localStorage.
  */
-const STORAGE_KEY = 'lifefitness:content'
+export const DRAFT_STORAGE_KEY = 'lifefitness:draft'
 const SiteContentContext = createContext(null)
 
 function deepMerge(base, override) {
@@ -22,6 +21,7 @@ function deepMerge(base, override) {
 }
 
 const BASE = import.meta.env?.BASE_URL ?? '/'
+
 function withBase(value) {
   if (typeof value === 'string') {
     return /^\/[^/].*\.(webp|jpe?g|png|svg|gif|avif)$/i.test(value) ? BASE + value.slice(1) : value
@@ -33,10 +33,9 @@ function withBase(value) {
   return value
 }
 
-
-function loadSaved() {
+function loadDraft() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
     return raw ? JSON.parse(raw) : null
   } catch {
     return null
@@ -52,34 +51,85 @@ const themeVarNames = {
   textMuted: '--c-muted',
 }
 
-export function SiteContentProvider({ children }) {
-  const [content, setContent] = useState(() => {
-    const saved = loadSaved()
-    return saved ? deepMerge(defaultContent, saved) : defaultContent
+function applyTheme(theme) {
+  const root = document.documentElement
+  Object.entries(theme || {}).forEach(([key, value]) => {
+    if (themeVarNames[key] && value) root.style.setProperty(themeVarNames[key], value)
   })
+}
 
-  // Aplica el tema a variables CSS
+export function SiteContentProvider({ children }) {
+  const draftMode = new URLSearchParams(window.location.search).get('draft') === '1'
+  const [content, setContent] = useState(defaultContent)
+  const [ready, setReady] = useState(false)
+
   useEffect(() => {
-    const root = document.documentElement
-    Object.entries(content.theme || {}).forEach(([key, value]) => {
-      if (themeVarNames[key]) root.style.setProperty(themeVarNames[key], value)
-    })
+    let cancelled = false
+
+    async function load() {
+      if (draftMode) {
+        const draft = loadDraft()
+        if (draft) {
+          const merged = deepMerge(defaultContent, draft)
+          if (!cancelled) {
+            setContent(merged)
+            applyTheme(merged.theme)
+            setReady(true)
+          }
+          return
+        }
+      }
+
+      try {
+        const response = await fetch(`${BASE}content.json`, { cache: 'no-store' })
+        if (response.ok) {
+          const published = await response.json()
+          if (!cancelled && published && typeof published === 'object') {
+            const merged = deepMerge(defaultContent, published)
+            setContent(merged)
+            applyTheme(merged.theme)
+          }
+        }
+      } catch {
+        /* se queda el contenido de fábrica */
+      } finally {
+        if (!cancelled) setReady(true)
+      }
+    }
+
+    load()
+    return () => { cancelled = true }
+  }, [draftMode])
+
+  useEffect(() => {
+    if (!draftMode) return undefined
+    const onStorage = (event) => {
+      if (event.key !== DRAFT_STORAGE_KEY || !event.newValue) return
+      try {
+        const merged = deepMerge(defaultContent, JSON.parse(event.newValue))
+        setContent(merged)
+        applyTheme(merged.theme)
+      } catch {
+        /* borrador ilegible */
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [draftMode])
+
+  useEffect(() => {
+    applyTheme(content.theme)
   }, [content.theme])
 
   const value = useMemo(
     () => ({
-            content: withBase(content),
-      // Listo para el panel admin (fase 2)
-      updateContent: (next) => {
-        setContent(next)
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)) } catch { /* sin almacenamiento */ }
-      },
-      resetContent: () => {
-        setContent(defaultContent)
-        try { localStorage.removeItem(STORAGE_KEY) } catch { /* sin almacenamiento */ }
-      },
+      content: withBase(content),
+      rawContent: content,
+      ready,
+      updateContent: (next) => setContent(next),
+      resetContent: () => setContent(defaultContent),
     }),
-    [content],
+    [content, ready],
   )
 
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>
